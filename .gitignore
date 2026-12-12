@@ -1,0 +1,4 @@
+firmware/.pio/
+firmware/.vscode/
+homey-app/node_modules/
+homey-app/.homeybuild/

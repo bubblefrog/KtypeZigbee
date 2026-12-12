@@ -1,0 +1,163 @@
+{
+  "name": {
+    "en": "K-Type Thermocouple Probe",
+    "sv": "K-typ termoelementgivare"
+  },
+  "class": "sensor",
+  "capabilities": [
+    "measure_temperature",
+    "alarm_probe_fault"
+  ],
+  "capabilitiesOptions": {
+    "measure_temperature": {
+      "decimals": 2
+    }
+  },
+  "platforms": [
+    "local"
+  ],
+  "connectivity": [
+    "zigbee"
+  ],
+  "images": {
+    "small": "{{driverAssetsPath}}/images/small.png",
+    "large": "{{driverAssetsPath}}/images/large.png",
+    "xlarge": "{{driverAssetsPath}}/images/xlarge.png"
+  },
+  "zigbee": {
+    "manufacturerName": [
+      "DIY"
+    ],
+    "productId": [
+      "KTypeZigbee-C6"
+    ],
+    "endpoints": {
+      "1": {
+        "clusters": [
+          0,
+          3,
+          12
+        ],
+        "bindings": [
+          12
+        ]
+      },
+      "2": {
+        "clusters": [
+          0,
+          3,
+          15
+        ],
+        "bindings": [
+          15
+        ]
+      }
+    },
+    "learnmode": {
+      "instruction": {
+        "en": "Power the ESP32-C6 via USB. If it was paired before, hold the BOOT button for 3 seconds until the LED turns purple, then wait for it to blink amber.",
+        "sv": "Anslut ESP32-C6 via USB. Om den varit parkopplad tidigare, håll in BOOT-knappen i 3 sekunder tills lysdioden blir lila och vänta tills den blinkar gult."
+      }
+    }
+  },
+  "settings": [
+    {
+      "type": "group",
+      "label": {
+        "en": "Calibration",
+        "sv": "Kalibrering"
+      },
+      "children": [
+        {
+          "id": "temp_offset",
+          "type": "number",
+          "label": {
+            "en": "Temperature offset",
+            "sv": "Temperaturjustering"
+          },
+          "hint": {
+            "en": "Calibration offset added to the measured thermocouple temperature.",
+            "sv": "Kalibreringsjustering som läggs till den uppmätta temperaturen."
+          },
+          "value": 0,
+          "min": -50,
+          "max": 50,
+          "step": 0.25,
+          "units": {
+            "en": "°C",
+            "sv": "°C"
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "label": {
+        "en": "Reporting",
+        "sv": "Rapportering"
+      },
+      "children": [
+        {
+          "id": "report_min_interval",
+          "type": "number",
+          "label": {
+            "en": "Minimum reporting interval",
+            "sv": "Minsta rapporteringsintervall"
+          },
+          "hint": {
+            "en": "Shortest time between temperature reports, even when temperature changes rapidly.",
+            "sv": "Kortaste tid mellan temperaturrapporter, även när temperaturen ändras snabbt."
+          },
+          "value": 5,
+          "min": 1,
+          "max": 3600,
+          "step": 1,
+          "units": {
+            "en": "s",
+            "sv": "s"
+          }
+        },
+        {
+          "id": "report_max_interval",
+          "type": "number",
+          "label": {
+            "en": "Maximum reporting interval",
+            "sv": "Största rapporteringsintervall"
+          },
+          "hint": {
+            "en": "Longest time between periodic temperature reports when temperature is steady.",
+            "sv": "Längsta tid mellan periodiska temperaturrapporter när temperaturen är stabil."
+          },
+          "value": 60,
+          "min": 5,
+          "max": 3600,
+          "step": 1,
+          "units": {
+            "en": "s",
+            "sv": "s"
+          }
+        },
+        {
+          "id": "report_delta_temp",
+          "type": "number",
+          "label": {
+            "en": "Temperature change threshold",
+            "sv": "Temperaturändring för rapport"
+          },
+          "hint": {
+            "en": "Minimum temperature change required to trigger an immediate report (0.25 °C steps).",
+            "sv": "Minsta temperaturändring som krävs för att skicka en omedelbar rapport (0,25 °C-steg)."
+          },
+          "value": 0.5,
+          "min": 0.25,
+          "max": 50,
+          "step": 0.25,
+          "units": {
+            "en": "°C",
+            "sv": "°C"
+          }
+        }
+      ]
+    }
+  ]
+}

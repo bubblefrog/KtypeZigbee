@@ -1,0 +1,14 @@
+{
+  "name": "com.diy.ktypezigbee",
+  "version": "1.0.0",
+  "description": "High-temperature Zigbee K-Type thermocouple probe (0-1024 C) built on ESP32-C6 and MAX6675.",
+  "main": "app.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "validate": "homey app validate --level debug"
+  },
+  "dependencies": {
+    "homey-zigbeedriver": "^2.3.0",
+    "zigbee-clusters": "^3.0.2"
+  }
+}

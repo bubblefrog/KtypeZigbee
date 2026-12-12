@@ -1,0 +1,19 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Probe disconnected",
+    "sv": "Givare frånkopplad"
+  },
+  "uiComponent": "sensor",
+  "getable": true,
+  "setable": false,
+  "insights": true,
+  "insightsTitleTrue": {
+    "en": "Probe disconnected",
+    "sv": "Givare frånkopplad"
+  },
+  "insightsTitleFalse": {
+    "en": "Probe connected",
+    "sv": "Givare ansluten"
+  }
+}

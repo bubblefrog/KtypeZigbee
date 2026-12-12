@@ -1,0 +1,29 @@
+{
+  "id": "com.diy.ktypezigbee",
+  "version": "1.1.0",
+  "compatibility": ">=5.0.0",
+  "sdk": 3,
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "K-Type Zigbee Probe",
+    "sv": "K-typ Zigbee-givare"
+  },
+  "description": {
+    "en": "High-temperature Zigbee K-Type thermocouple sensor (0-1024 °C) built on ESP32-C6 and MAX6675.",
+    "sv": "Högtemperatur Zigbee K-typ termoelementgivare (0–1024 °C) byggd på ESP32-C6 och MAX6675."
+  },
+  "category": [
+    "climate"
+  ],
+  "permissions": [],
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": {
+    "name": "DIY"
+  }
+}

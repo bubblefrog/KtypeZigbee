@@ -1,0 +1,32 @@
+{
+  "title": {
+    "en": "Temperature is higher than...",
+    "sv": "Temperaturen är högre än..."
+  },
+  "titleFormatted": {
+    "en": "Temperature !{{is|is not}} higher than [[temperature]] °C",
+    "sv": "Temperaturen !{{är|är inte}} högre än [[temperature]] °C"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=ktype_probe"
+    },
+    {
+      "type": "number",
+      "name": "temperature",
+      "title": {
+        "en": "Temperature (°C)",
+        "sv": "Temperatur (°C)"
+      },
+      "min": -200,
+      "max": 1300,
+      "step": 0.25,
+      "placeholder": {
+        "en": "100",
+        "sv": "100"
+      }
+    }
+  ]
+}
