@@ -6,8 +6,49 @@ const DEFAULT_REPORTING = Object.freeze({
   deltaTemp: 0.5,
 });
 
+// 1-based ZCL Multistate Output (0x0013) presentValue <-> MAX31856 CR1[3:0] + 1
+const THERMOCOUPLE_TYPES = Object.freeze({
+  B: 1,
+  E: 2,
+  J: 3,
+  K: 4, // Default
+  N: 5,
+  R: 6,
+  S: 7,
+  T: 8,
+});
+
+const ZCL_STATE_TO_THERMOCOUPLE = Object.freeze(
+  Object.fromEntries(Object.entries(THERMOCOUPLE_TYPES).map(([type, state]) => [state, type])),
+);
+
+const DEFAULT_THERMOCOUPLE_TYPE = 'K';
+
 /**
- * Apply calibration offset and round to MAX6675 0.25 C resolution.
+ * Convert a Homey thermocouple type code ('B'..'T') to ZCL Multistate Output state (1..8).
+ * Returns null if invalid.
+ */
+function thermocoupleTypeToZclState(type) {
+  if (typeof type !== 'string') return null;
+  const key = type.trim().toUpperCase();
+  return Object.prototype.hasOwnProperty.call(THERMOCOUPLE_TYPES, key)
+    ? THERMOCOUPLE_TYPES[key]
+    : null;
+}
+
+/**
+ * Convert a ZCL Multistate Output state (1..8) to a thermocouple type code ('B'..'T').
+ * Returns null if out of range.
+ */
+function zclStateToThermocoupleType(state) {
+  const num = Number(state);
+  if (!Number.isInteger(num)) return null;
+  return ZCL_STATE_TO_THERMOCOUPLE[num] || null;
+}
+
+/**
+ * Apply calibration offset and round to 0.01 C display precision (MAX31856 19-bit ADC = 0.0078125 C).
+ * Supports full negative and high-temperature ranges (-210 to 1820 C).
  * Returns null if input is not a finite number.
  */
 function parseTemperatureC(rawCelsius, offsetC = 0) {
@@ -15,7 +56,7 @@ function parseTemperatureC(rawCelsius, offsetC = 0) {
     return null;
   }
   const safeOffset = (typeof offsetC === 'number' && Number.isFinite(offsetC)) ? offsetC : 0;
-  return Math.round((rawCelsius + safeOffset) * 4) / 4;
+  return Math.round((rawCelsius + safeOffset) * 100) / 100;
 }
 
 /**
@@ -36,7 +77,7 @@ function validateReportingSettings(raw = {}) {
   if (minInterval > maxInterval) {
     return { valid: false, reason: 'invalid_interval' };
   }
-  if (!Number.isFinite(deltaTemp) || deltaTemp < 0.25 || deltaTemp > 50) {
+  if (!Number.isFinite(deltaTemp) || deltaTemp < 0.1 || deltaTemp > 50) {
     return { valid: false, reason: 'invalid_delta' };
   }
 
@@ -44,7 +85,7 @@ function validateReportingSettings(raw = {}) {
     valid: true,
     minInterval: Math.round(minInterval),
     maxInterval: Math.round(maxInterval),
-    deltaTemp: Math.round(deltaTemp * 4) / 4,
+    deltaTemp: Math.round(deltaTemp * 100) / 100,
   };
 }
 
@@ -72,6 +113,10 @@ function isTemperatureLower(currentTempC, thresholdC, probeFault = false) {
 
 module.exports = {
   DEFAULT_REPORTING,
+  THERMOCOUPLE_TYPES,
+  DEFAULT_THERMOCOUPLE_TYPE,
+  thermocoupleTypeToZclState,
+  zclStateToThermocoupleType,
   parseTemperatureC,
   validateReportingSettings,
   isTemperatureHigher,

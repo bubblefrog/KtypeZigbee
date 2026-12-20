@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "KTypeZigbee")(type "KiCad")(uri "${KIPRJMOD}/libs/KTypeZigbee.pretty")(options "")(descr "KTypeZigbee local footprints"))
+)

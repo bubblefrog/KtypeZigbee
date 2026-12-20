@@ -6,6 +6,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { CLUSTER, Cluster, ZCLDataTypes } = require('zigbee-clusters');
 const {
+  THERMOCOUPLE_TYPES,
+  DEFAULT_THERMOCOUPLE_TYPE,
+  thermocoupleTypeToZclState,
+  zclStateToThermocoupleType,
   parseTemperatureC,
   validateReportingSettings,
   isTemperatureHigher,
@@ -56,19 +60,65 @@ test('zigbee-clusters provides built-in BINARY_INPUT (0x000F) bool presentValue'
   assert.equal(cls.ATTRIBUTES.presentValue.type, ZCLDataTypes.bool);
 });
 
-test('parseTemperatureC handles full K-type range (0-1023.75 C), offsets, and rounding', () => {
-  assert.equal(parseTemperatureC(25.25), 25.25);
+test('zigbee-clusters provides built-in MULTI_STATE_OUTPUT (0x0013) uint16 presentValue', () => {
+  assert.equal(CLUSTER.MULTI_STATE_OUTPUT.ID, 19);
+  assert.equal(CLUSTER.MULTI_STATE_OUTPUT.NAME, 'multistateOutput');
+  const cls = Cluster.getCluster('multistateOutput');
+  assert.ok(cls);
+  assert.equal(cls.ATTRIBUTES.presentValue.id, 0x0055);
+  assert.equal(cls.ATTRIBUTES.presentValue.type, ZCLDataTypes.uint16);
+});
+
+test('thermocouple type mapping defaults to K (ZCL state 4) and roundtrips all 8 MAX31856 types', () => {
+  assert.equal(DEFAULT_THERMOCOUPLE_TYPE, 'K');
+  assert.equal(thermocoupleTypeToZclState('K'), 4);
+  assert.equal(thermocoupleTypeToZclState('k'), 4);
+  assert.equal(zclStateToThermocoupleType(4), 'K');
+
+  const expected = [
+    ['B', 1], ['E', 2], ['J', 3], ['K', 4],
+    ['N', 5], ['R', 6], ['S', 7], ['T', 8],
+  ];
+  assert.equal(Object.keys(THERMOCOUPLE_TYPES).length, 8);
+  for (const [code, state] of expected) {
+    assert.equal(thermocoupleTypeToZclState(code), state);
+    assert.equal(zclStateToThermocoupleType(state), code);
+  }
+
+  assert.equal(thermocoupleTypeToZclState('Z'), null);
+  assert.equal(thermocoupleTypeToZclState(null), null);
+  assert.equal(zclStateToThermocoupleType(0), null);
+  assert.equal(zclStateToThermocoupleType(9), null);
+  assert.equal(zclStateToThermocoupleType(4.5), null);
+});
+
+test('driver.compose.json thermocouple_type setting defaults to K and lists all 8 types', () => {
+  const driver = JSON.parse(
+    fs.readFileSync(path.join(APP_ROOT, 'drivers/ktype_probe/driver.compose.json'), 'utf8'),
+  );
+  assert.deepEqual(driver.zigbee.endpoints['3'].clusters, [0, 3, 19]);
+
+  const tcGroup = driver.settings.find(g => g.children?.some(c => c.id === 'thermocouple_type'));
+  assert.ok(tcGroup, 'thermocouple_type setting must exist');
+  const tcSetting = tcGroup.children.find(c => c.id === 'thermocouple_type');
+  assert.equal(tcSetting.value, 'K');
+  const ids = tcSetting.values.map(v => v.id).sort();
+  assert.deepEqual(ids, ['B', 'E', 'J', 'K', 'N', 'R', 'S', 'T']);
+});
+
+test('parseTemperatureC handles full MAX31856 range (-210 to 1820 C), offsets, and 0.01 C precision', () => {
+  assert.equal(parseTemperatureC(-195.75), -195.75);
+  assert.equal(parseTemperatureC(25.234), 25.23);
   assert.equal(parseTemperatureC(327.75), 327.75); // Above ZCL 0x0402 limit
   assert.equal(parseTemperatureC(850.5, -1.25), 849.25);
-  assert.equal(parseTemperatureC(1023.75), 1023.75);
-  assert.equal(parseTemperatureC(100.12), 100.0);
-  assert.equal(parseTemperatureC(100.13), 100.25);
+  assert.equal(parseTemperatureC(1372.0), 1372.0);
+  assert.equal(parseTemperatureC(1819.992), 1819.99);
   assert.equal(parseTemperatureC(NaN), null);
   assert.equal(parseTemperatureC(Infinity), null);
   assert.equal(parseTemperatureC('100'), null);
 });
 
-test('validateReportingSettings validates intervals, delta precision, and min <= max', () => {
+test('validateReportingSettings validates intervals, 0.1 C delta precision, and min <= max', () => {
   assert.deepEqual(validateReportingSettings(), {
     valid: true,
     minInterval: 5,
@@ -80,13 +130,13 @@ test('validateReportingSettings validates intervals, delta precision, and min <=
     validateReportingSettings({
       report_min_interval: 10,
       report_max_interval: 30,
-      report_delta_temp: 1.25,
+      report_delta_temp: 0.1,
     }),
     {
       valid: true,
       minInterval: 10,
       maxInterval: 30,
-      deltaTemp: 1.25,
+      deltaTemp: 0.1,
     },
   );
 
@@ -103,7 +153,7 @@ test('validateReportingSettings validates intervals, delta precision, and min <=
     validateReportingSettings({
       report_min_interval: 5,
       report_max_interval: 60,
-      report_delta_temp: 0.1,
+      report_delta_temp: 0.05,
     }).valid,
     false,
   );
@@ -113,8 +163,7 @@ test('isTemperatureHigher evaluates float comparisons accurately and guards prob
   assert.equal(isTemperatureHigher(450.25, 450.0, false), true);
   assert.equal(isTemperatureHigher(450.0, 450.0, false), false);
   assert.equal(isTemperatureHigher(449.75, 450.0, false), false);
-  assert.equal(isTemperatureHigher(100.25, 100.5, false), false);
-  assert.equal(isTemperatureHigher(100.75, 100.5, false), true);
+  assert.equal(isTemperatureHigher(-10.5, -20.0, false), true);
   assert.equal(isTemperatureHigher(500.0, 100.0, true), false);
   assert.equal(isTemperatureHigher(null, 100.0, false), false);
 });
@@ -123,8 +172,7 @@ test('isTemperatureLower evaluates float comparisons accurately and guards probe
   assert.equal(isTemperatureLower(99.75, 100.0, false), true);
   assert.equal(isTemperatureLower(100.0, 100.0, false), false);
   assert.equal(isTemperatureLower(100.25, 100.0, false), false);
-  assert.equal(isTemperatureLower(100.25, 100.5, false), true);
-  assert.equal(isTemperatureLower(100.75, 100.5, false), false);
+  assert.equal(isTemperatureLower(-25.0, -20.0, false), true);
   assert.equal(isTemperatureLower(20.0, 100.0, true), false);
   assert.equal(isTemperatureLower(null, 100.0, false), false);
 });

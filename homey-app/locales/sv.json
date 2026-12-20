@@ -1,6 +1,9 @@
 {
   "settings": {
     "invalid_interval": "Minsta rapporteringsintervall kan inte vara större än största rapporteringsintervall.",
-    "apply_failed": "Kunde inte skicka rapporteringsinställningar till givaren. Kontrollera att enheten är strömsatt och nåbar."
+    "apply_failed": "Kunde inte skicka rapporteringsinställningar till givaren. Kontrollera att enheten är strömsatt och nåbar.",
+    "tc_type_invalid": "Ogiltig termoelementtyp vald.",
+    "tc_type_unsupported": "Denna givares firmware stöder inte byte av termoelementtyp (kräver MAX31856-firmware).",
+    "tc_type_apply_failed": "Kunde inte uppdatera termoelementtyp på givaren. Kontrollera att enheten är strömsatt och nåbar."
   }
 }

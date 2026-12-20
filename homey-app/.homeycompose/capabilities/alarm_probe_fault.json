@@ -5,6 +5,7 @@
     "sv": "Givare frånkopplad"
   },
   "uiComponent": "sensor",
+  "icon": "/assets/alarm_probe_fault.svg",
   "getable": true,
   "setable": false,
   "insights": true,

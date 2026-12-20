@@ -1,7 +1,7 @@
 {
   "name": "com.diy.ktypezigbee",
-  "version": "1.0.0",
-  "description": "High-temperature Zigbee K-Type thermocouple probe (0-1024 C) built on ESP32-C6 and MAX6675.",
+  "version": "1.2.0",
+  "description": "High-temperature Zigbee thermocouple probe (-210 to 1820 C, configurable Type B/E/J/K/N/R/S/T) built on ESP32-C6 and MAX31856.",
   "main": "app.js",
   "scripts": {
     "test": "node --test test/*.test.js",

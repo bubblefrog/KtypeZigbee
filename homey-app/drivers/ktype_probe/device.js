@@ -1,10 +1,17 @@
 'use strict';
 
 const { ZigBeeDevice } = require('homey-zigbeedriver');
-const { parseTemperatureC, validateReportingSettings } = require('../../lib/temperatureLogic');
+const {
+  DEFAULT_THERMOCOUPLE_TYPE,
+  thermocoupleTypeToZclState,
+  zclStateToThermocoupleType,
+  parseTemperatureC,
+  validateReportingSettings,
+} = require('../../lib/temperatureLogic');
 
 const TEMP_ENDPOINT = 1;
 const FAULT_ENDPOINT = 2;
+const TC_TYPE_ENDPOINT = 3;
 const REPORTING_SETTING_KEYS = [
   'report_min_interval',
   'report_max_interval',
@@ -22,6 +29,7 @@ class KTypeProbeDevice extends ZigBeeDevice {
 
     const tempEp = zclNode.endpoints[TEMP_ENDPOINT];
     const faultEp = zclNode.endpoints[FAULT_ENDPOINT];
+    const tcTypeEp = zclNode.endpoints[TC_TYPE_ENDPOINT];
 
     if (tempEp && tempEp.clusters && tempEp.clusters.analogInput) {
       tempEp.clusters.analogInput.on('attr.presentValue', value => {
@@ -39,7 +47,15 @@ class KTypeProbeDevice extends ZigBeeDevice {
       this.error('Endpoint 2 binaryInput cluster not found on node');
     }
 
-    // Configure attribute reporting on first initialization (or after re-pair)
+    if (tcTypeEp && tcTypeEp.clusters && tcTypeEp.clusters.multistateOutput) {
+      tcTypeEp.clusters.multistateOutput.on('attr.presentValue', value => {
+        this._handleThermocoupleTypeReport(value);
+      });
+    } else {
+      this.log('Endpoint 3 multistateOutput cluster not present (legacy MAX6675 firmware)');
+    }
+
+    // Configure attribute reporting & initial thermocouple type on first initialization (or re-pair)
     if (this.isFirstInit()) {
       await this._applyTemperatureReporting(this.getSettings()).catch(err => {
         this.error('Initial AnalogInput configureReporting failed:', err);
@@ -58,10 +74,17 @@ class KTypeProbeDevice extends ZigBeeDevice {
           this.log('BinaryInput configureReporting skipped:', err.message);
         }
       }
+
+      if (tcTypeEp && tcTypeEp.clusters && tcTypeEp.clusters.multistateOutput) {
+        const configuredType = this.getSetting('thermocouple_type') || DEFAULT_THERMOCOUPLE_TYPE;
+        await this._applyThermocoupleType(configuredType).catch(err => {
+          this.log('Initial thermocouple type sync skipped:', err.message);
+        });
+      }
     }
 
     // Read initial values on startup
-    await this._readInitialState(tempEp, faultEp);
+    await this._readInitialState(tempEp, faultEp, tcTypeEp);
   }
 
   async _applyTemperatureReporting(settings) {
@@ -93,7 +116,41 @@ class KTypeProbeDevice extends ZigBeeDevice {
     }
   }
 
-  async _readInitialState(tempEp, faultEp) {
+  async _applyThermocoupleType(tcType) {
+    const zclState = thermocoupleTypeToZclState(tcType);
+    if (zclState === null) {
+      throw new Error(this.homey.__('settings.tc_type_invalid'));
+    }
+
+    const tcTypeEp = this.zclNode?.endpoints?.[TC_TYPE_ENDPOINT];
+    if (!tcTypeEp || !tcTypeEp.clusters || !tcTypeEp.clusters.multistateOutput) {
+      throw new Error(this.homey.__('settings.tc_type_unsupported'));
+    }
+
+    this.log(`Writing thermocouple type to EP3: Type ${tcType} (ZCL state=${zclState})`);
+
+    try {
+      await tcTypeEp.clusters.multistateOutput.writeAttributes({
+        presentValue: zclState,
+      });
+    } catch (err) {
+      this.error('Failed to write MultistateOutput thermocouple type:', err);
+      throw new Error(this.homey.__('settings.tc_type_apply_failed'));
+    }
+  }
+
+  async _readInitialState(tempEp, faultEp, tcTypeEp) {
+    if (tcTypeEp && tcTypeEp.clusters && tcTypeEp.clusters.multistateOutput) {
+      try {
+        const res = await tcTypeEp.clusters.multistateOutput.readAttributes(['presentValue']);
+        if (typeof res.presentValue === 'number') {
+          this._handleThermocoupleTypeReport(res.presentValue);
+        }
+      } catch (err) {
+        this.log('Initial thermocouple type read skipped:', err.message);
+      }
+    }
+
     if (faultEp && faultEp.clusters && faultEp.clusters.binaryInput) {
       try {
         const res = await faultEp.clusters.binaryInput.readAttributes(['presentValue']);
@@ -136,7 +193,25 @@ class KTypeProbeDevice extends ZigBeeDevice {
     this.setCapabilityValue('alarm_probe_fault', fault).catch(this.error);
   }
 
+  _handleThermocoupleTypeReport(zclState) {
+    const tcType = zclStateToThermocoupleType(zclState);
+    if (!tcType) {
+      this.log('Ignoring unrecognized thermocouple ZCL state:', zclState);
+      return;
+    }
+    this.log(`Thermocouple type reported by probe: Type ${tcType} (ZCL state=${zclState})`);
+    if (this.getSetting('thermocouple_type') !== tcType) {
+      this.setSettings({ thermocouple_type: tcType }).catch(err => {
+        this.error('Failed to sync thermocouple_type setting:', err);
+      });
+    }
+  }
+
   async onSettings({ newSettings, changedKeys }) {
+    if (changedKeys.includes('thermocouple_type')) {
+      await this._applyThermocoupleType(newSettings.thermocouple_type);
+    }
+
     const reportingChanged = changedKeys.some(key => REPORTING_SETTING_KEYS.includes(key));
     if (reportingChanged) {
       await this._applyTemperatureReporting(newSettings);

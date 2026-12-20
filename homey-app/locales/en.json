@@ -1,6 +1,9 @@
 {
   "settings": {
     "invalid_interval": "Minimum reporting interval cannot be greater than maximum reporting interval.",
-    "apply_failed": "Could not send reporting settings to the probe. Make sure the device is powered and reachable."
+    "apply_failed": "Could not send reporting settings to the probe. Make sure the device is powered and reachable.",
+    "tc_type_invalid": "Invalid thermocouple type selected.",
+    "tc_type_unsupported": "This probe firmware does not support changing thermocouple type (requires MAX31856 firmware).",
+    "tc_type_apply_failed": "Could not update thermocouple type on the probe. Make sure the device is powered and reachable."
   }
 }

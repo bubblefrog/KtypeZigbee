@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "KTypeZigbee")(type "KiCad")(uri "${KIPRJMOD}/libs/KTypeZigbee.kicad_sym")(options "")(descr "KTypeZigbee local symbols"))
+)

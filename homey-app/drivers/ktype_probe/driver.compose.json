@@ -1,7 +1,7 @@
 {
   "name": {
-    "en": "K-Type Thermocouple Probe",
-    "sv": "K-typ termoelementgivare"
+    "en": "Thermocouple Zigbee Probe",
+    "sv": "Termoelement Zigbee-givare"
   },
   "class": "sensor",
   "capabilities": [
@@ -51,16 +51,106 @@
         "bindings": [
           15
         ]
+      },
+      "3": {
+        "clusters": [
+          0,
+          3,
+          19
+        ],
+        "bindings": [
+          19
+        ]
       }
     },
     "learnmode": {
       "instruction": {
-        "en": "Power the ESP32-C6 via USB. If it was paired before, hold the BOOT button for 3 seconds until the LED turns purple, then wait for it to blink amber.",
-        "sv": "Anslut ESP32-C6 via USB. Om den varit parkopplad tidigare, håll in BOOT-knappen i 3 sekunder tills lysdioden blir lila och vänta tills den blinkar gult."
+        "en": "Power the ESP32-C6 via USB-C. If it was paired before, hold the BOOT button for 3 seconds until the LED turns purple, then wait for it to blink amber.",
+        "sv": "Anslut ESP32-C6 via USB-C. Om den varit parkopplad tidigare, håll in BOOT-knappen i 3 sekunder tills lysdioden blir lila och vänta tills den blinkar gult."
       }
     }
   },
   "settings": [
+    {
+      "type": "group",
+      "label": {
+        "en": "Thermocouple",
+        "sv": "Termoelement"
+      },
+      "children": [
+        {
+          "id": "thermocouple_type",
+          "type": "dropdown",
+          "label": {
+            "en": "Thermocouple type",
+            "sv": "Termoelementtyp"
+          },
+          "hint": {
+            "en": "Select the thermocouple probe type connected to the MAX31856 amplifier (defaults to Type K).",
+            "sv": "Välj vilken typ av termoelementgivare som är ansluten till MAX31856-förstärkaren (standard är typ K)."
+          },
+          "value": "K",
+          "values": [
+            {
+              "id": "K",
+              "label": {
+                "en": "Type K (-200 to 1372 °C) — Default",
+                "sv": "Typ K (-200 till 1372 °C) — Standard"
+              }
+            },
+            {
+              "id": "J",
+              "label": {
+                "en": "Type J (-210 to 1200 °C)",
+                "sv": "Typ J (-210 till 1200 °C)"
+              }
+            },
+            {
+              "id": "T",
+              "label": {
+                "en": "Type T (-200 to 400 °C)",
+                "sv": "Typ T (-200 till 400 °C)"
+              }
+            },
+            {
+              "id": "N",
+              "label": {
+                "en": "Type N (-200 to 1300 °C)",
+                "sv": "Typ N (-200 till 1300 °C)"
+              }
+            },
+            {
+              "id": "E",
+              "label": {
+                "en": "Type E (-200 to 1000 °C)",
+                "sv": "Typ E (-200 till 1000 °C)"
+              }
+            },
+            {
+              "id": "S",
+              "label": {
+                "en": "Type S (-50 to 1768 °C)",
+                "sv": "Typ S (-50 till 1768 °C)"
+              }
+            },
+            {
+              "id": "R",
+              "label": {
+                "en": "Type R (-50 to 1768 °C)",
+                "sv": "Typ R (-50 till 1768 °C)"
+              }
+            },
+            {
+              "id": "B",
+              "label": {
+                "en": "Type B (250 to 1820 °C)",
+                "sv": "Typ B (250 till 1820 °C)"
+              }
+            }
+          ]
+        }
+      ]
+    },
     {
       "type": "group",
       "label": {
@@ -82,7 +172,7 @@
           "value": 0,
           "min": -50,
           "max": 50,
-          "step": 0.25,
+          "step": 0.1,
           "units": {
             "en": "°C",
             "sv": "°C"
@@ -145,13 +235,13 @@
             "sv": "Temperaturändring för rapport"
           },
           "hint": {
-            "en": "Minimum temperature change required to trigger an immediate report (0.25 °C steps).",
-            "sv": "Minsta temperaturändring som krävs för att skicka en omedelbar rapport (0,25 °C-steg)."
+            "en": "Minimum temperature change required to trigger an immediate report (0.1 °C steps).",
+            "sv": "Minsta temperaturändring som krävs för att skicka en omedelbar rapport (0,1 °C-steg)."
           },
           "value": 0.5,
-          "min": 0.25,
+          "min": 0.1,
           "max": 50,
-          "step": 0.25,
+          "step": 0.1,
           "units": {
             "en": "°C",
             "sv": "°C"

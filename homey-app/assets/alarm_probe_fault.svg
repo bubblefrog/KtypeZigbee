@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#000000" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Disconnected / Open-Circuit Thermocouple Probe Fault Icon -->
+  <!-- Compact warning triangle centered above open circuit -->
+  <path d="M 50 14 L 68 46 A 3 3 0 0 1 65.4 50.5 H 34.6 A 3 3 0 0 1 32 46 Z"/>
+  <line x1="50" y1="27" x2="50" y2="37" stroke-width="4.4"/>
+  <circle cx="50" cy="43.5" r="2.4" fill="#000000" stroke="none"/>
+  <!-- Left terminal block & severed lead -->
+  <rect x="10" y="61" width="15" height="22" rx="3"/>
+  <line x1="25" y1="72" x2="40" y2="72"/>
+  <!-- Right severed lead & thermocouple sensing tip -->
+  <line x1="60" y1="72" x2="75" y2="72"/>
+  <path d="M 75 66 H 83 A 6 6 0 0 1 83 78 H 75 Z" fill="#000000" stroke="none"/>
+  <!-- Clean diagonal open-circuit break slash -->
+  <line x1="45" y1="83" x2="55" y2="61" stroke-width="4.4"/>
+</svg>

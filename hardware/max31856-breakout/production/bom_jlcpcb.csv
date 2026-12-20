@@ -1,0 +1,10 @@
+Comment,Designator,Footprint,LCSC Part #
+MAX31856MUD+,U1,TSSOP-14_4.4x5mm_P0.65mm,C53506
+100,"R1,R2",R_0603_1608Metric,C22775
+10k,R3,R_0603_1608Metric,C25804
+100nF,"C1,C4,C5",C_0603_1608Metric,C14663
+10nF,"C2,C3",C_0603_1608Metric,C57112
+1uF,C6,C_0603_1608Metric,C15849
+600R@100MHz,FB1,L_0603_1608Metric,C1015
+"Screw_Terminal_1x02_5.08mm (THT, hand-solder)",J1,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",C8465
+"Waveshare ESP32-C6-Zero (Castellated SMD, hand-solder)",U2,Waveshare_ESP32-C6-Zero_Castellated,

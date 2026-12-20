@@ -1,7 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M50 12v42"/>
-  <rect x="40" y="10" width="20" height="48" rx="10"/>
-  <circle cx="50" cy="70" r="16"/>
-  <circle cx="50" cy="70" r="6" fill="currentColor"/>
-  <path d="M68 24h10M68 34h7M68 44h10"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#000000" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- High-temperature thermocouple probe + Zigbee signal arcs -->
+  <!-- Thermometer / probe upper body -->
+  <path d="M 30 52 V 22 A 10 10 0 0 1 50 22 V 52"/>
+  <!-- Bulb / thermal junction chamber -->
+  <path d="M 30 52 A 18 18 0 1 0 50 52"/>
+  <!-- Inner thermal core stem & junction dot -->
+  <line x1="40" y1="30" x2="40" y2="66"/>
+  <circle cx="40" cy="68" r="6.5" fill="#000000" stroke="none"/>
+  <!-- Graduation ticks on left side -->
+  <line x1="17" y1="24" x2="23" y2="24"/>
+  <line x1="19" y1="34" x2="23" y2="34"/>
+  <line x1="17" y1="44" x2="23" y2="44"/>
+  <!-- Zigbee wireless signal arcs radiating upper-right -->
+  <path d="M 60 36 A 14 14 0 0 1 70 46"/>
+  <path d="M 62 24 A 26 26 0 0 1 82 44"/>
+  <path d="M 64 13 A 37 37 0 0 1 92 41"/>
 </svg>

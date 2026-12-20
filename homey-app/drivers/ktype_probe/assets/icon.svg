@@ -1,7 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M50 12v42"/>
-  <rect x="40" y="10" width="20" height="48" rx="10"/>
-  <circle cx="50" cy="70" r="16"/>
-  <circle cx="50" cy="70" r="6" fill="currentColor"/>
-  <path d="M68 24h10M68 34h7M68 44h10"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#000000" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- KTypeZigbee Rev 2.2 Enclosure + Protruding Screw Terminal + Thermocouple Probe + Wireless Arcs -->
+  <!-- Rounded matte enclosure shell -->
+  <rect x="38" y="36" width="50" height="36" rx="9"/>
+  <!-- Subtle USB-C port recess on right edge -->
+  <line x1="88" y1="48" x2="88" y2="60" stroke-width="6.5"/>
+  <!-- Status LED indicator dot on enclosure -->
+  <circle cx="66" cy="54" r="3" fill="#000000" stroke="none"/>
+  <!-- Protruding 2-pin Phoenix screw terminal on left -->
+  <path d="M 38 42 H 22 A 3 3 0 0 0 19 45 V 63 A 3 3 0 0 0 22 66 H 38"/>
+  <!-- Twin terminal screws -->
+  <circle cx="28.5" cy="49" r="3.1" stroke-width="3"/>
+  <circle cx="28.5" cy="59" r="3.1" stroke-width="3"/>
+  <!-- Thermocouple twin leads emerging cleanly with crisp separation into welded sensing bead -->
+  <path d="M 19 49 H 11 C 9 49 8 51 8 55 V 78 C 8 84 12 88 20 88 H 48" stroke-width="2.9"/>
+  <path d="M 19 59 H 15 C 14 59 13.5 60 13.5 63 V 76 C 13.5 80 16 82 21 82 H 48" stroke-width="2.9"/>
+  <!-- Welded thermocouple sensing junction bead -->
+  <circle cx="51" cy="85" r="4.5" fill="#000000" stroke="none"/>
+  <!-- Wireless Zigbee signal arcs above enclosure -->
+  <path d="M 54 27 A 14 14 0 0 1 72 27"/>
+  <path d="M 46 18 A 25 25 0 0 1 80 18"/>
 </svg>
