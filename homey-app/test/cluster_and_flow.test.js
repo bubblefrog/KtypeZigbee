@@ -92,10 +92,18 @@ test('thermocouple type mapping defaults to K (ZCL state 4) and roundtrips all 8
   assert.equal(zclStateToThermocoupleType(4.5), null);
 });
 
-test('driver.compose.json thermocouple_type setting defaults to K and lists all 8 types', () => {
-  const driver = JSON.parse(
-    fs.readFileSync(path.join(APP_ROOT, 'drivers/ktype_probe/driver.compose.json'), 'utf8'),
+test('driver.compose.json defines AF Prototyping AFP-TC1 identity, EP3, and all 8 thermocouple types', () => {
+  const app = JSON.parse(
+    fs.readFileSync(path.join(APP_ROOT, '.homeycompose/app.json'), 'utf8'),
   );
+  assert.equal(app.id, 'com.afprototyping.zigbee');
+  assert.equal(app.author.name, 'AF Prototyping');
+
+  const driver = JSON.parse(
+    fs.readFileSync(path.join(APP_ROOT, 'drivers/afp_tc1/driver.compose.json'), 'utf8'),
+  );
+  assert.deepEqual(driver.zigbee.manufacturerName, ['afprototyping']);
+  assert.deepEqual(driver.zigbee.productId, ['AFP-TC1']);
   assert.deepEqual(driver.zigbee.endpoints['3'].clusters, [0, 3, 19]);
 
   const tcGroup = driver.settings.find(g => g.children?.some(c => c.id === 'thermocouple_type'));
@@ -183,7 +191,7 @@ test('every Homey manifest string and locale key includes Swedish (sv) translati
     '.homeycompose/capabilities/alarm_probe_fault.json',
     '.homeycompose/flow/conditions/temperature_higher.json',
     '.homeycompose/flow/conditions/temperature_lower.json',
-    'drivers/ktype_probe/driver.compose.json',
+    'drivers/afp_tc1/driver.compose.json',
   ];
 
   for (const relPath of manifestFiles) {

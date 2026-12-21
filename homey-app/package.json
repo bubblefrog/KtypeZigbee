@@ -1,7 +1,8 @@
 {
-  "name": "com.diy.ktypezigbee",
-  "version": "1.2.0",
-  "description": "High-temperature Zigbee thermocouple probe (-210 to 1820 C, configurable Type B/E/J/K/N/R/S/T) built on ESP32-C6 and MAX31856.",
+  "name": "com.afprototyping.zigbee",
+  "version": "1.0.0",
+  "description": "Zigbee sensors and smart hardware by AF Prototyping.",
+  "author": "AF Prototyping",
   "main": "app.js",
   "scripts": {
     "test": "node --test test/*.test.js",

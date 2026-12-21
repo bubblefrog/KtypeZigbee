@@ -5,9 +5,12 @@
 
 namespace Config {
 
-// Zigbee Basic Cluster identity (must match homey-app driver.compose.json)
-constexpr const char* ZB_MANUFACTURER = "DIY";
-constexpr const char* ZB_MODEL = "KTypeZigbee-C6";
+// Zigbee Basic Cluster identity (must match homey-app/drivers/afp_tc1/driver.compose.json)
+constexpr const char* ZB_MANUFACTURER = "afprototyping";
+constexpr const char* ZB_MODEL        = "AFP-TC1";
+constexpr const char* FW_VERSION_STR  = "1.0.0";
+constexpr uint8_t FW_APP_VERSION      = 1; // ZCL Basic Cluster ApplicationVersion
+constexpr uint8_t HW_VERSION          = 2; // ZCL Basic Cluster HWVersion (Rev 2.2 PCB)
 
 // Zigbee IEEE 802.15.4 radio TX power (ESP32-C6 hardware max is +20 dBm for maximum range)
 constexpr int8_t ZB_TX_POWER_DBM = 20;
@@ -43,7 +46,7 @@ constexpr float TEMP_MAX_C        = 1820.0f;
 constexpr float TEMP_RESOLUTION_C = 0.0078125f; // 19-bit linearized ADC (1/128 C)
 
 // Persistent NVS storage
-constexpr const char* NVS_NAMESPACE   = "ktypezigbee";
+constexpr const char* NVS_NAMESPACE   = "afp_tc1";
 constexpr const char* NVS_KEY_TC_TYPE = "tc_type";
 
 // Sampling, filtering & Zigbee reporting policy

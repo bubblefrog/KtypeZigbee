@@ -1,18 +1,18 @@
 {
-  "id": "com.diy.ktypezigbee",
-  "version": "1.2.0",
+  "id": "com.afprototyping.zigbee",
+  "version": "1.0.0",
   "compatibility": ">=5.0.0",
   "sdk": 3,
   "platforms": [
     "local"
   ],
   "name": {
-    "en": "K-Type Zigbee Probe",
-    "sv": "K-typ Zigbee-givare"
+    "en": "AF Prototyping",
+    "sv": "AF Prototyping"
   },
   "description": {
-    "en": "High-temperature Zigbee thermocouple sensor (-210 to 1820 °C, configurable Type B/E/J/K/N/R/S/T) built on ESP32-C6 and MAX31856.",
-    "sv": "Högtemperatur Zigbee termoelementgivare (-210 till 1820 °C, konfigurerbar typ B/E/J/K/N/R/S/T) byggd på ESP32-C6 och MAX31856."
+    "en": "Zigbee sensors and smart hardware by AF Prototyping.",
+    "sv": "Zigbee-givare och smart hårdvara från AF Prototyping."
   },
   "category": [
     "climate"
@@ -25,6 +25,7 @@
     "xlarge": "/assets/images/xlarge.png"
   },
   "author": {
-    "name": "DIY"
+    "name": "AF Prototyping",
+    "email": "fredriksson8@gmail.com"
   }
 }

@@ -18,10 +18,10 @@ const REPORTING_SETTING_KEYS = [
   'report_delta_temp',
 ];
 
-class KTypeProbeDevice extends ZigBeeDevice {
+class AfpTc1Device extends ZigBeeDevice {
 
   async onNodeInit({ zclNode }) {
-    this.log('KTypeProbeDevice initializing...', this.getData());
+    this.log('AFP-TC1 initializing...', this.getData());
 
     this._lastRawTempC = null;
 
@@ -50,7 +50,7 @@ class KTypeProbeDevice extends ZigBeeDevice {
         this._handleThermocoupleTypeReport(value);
       });
     } else {
-      this.log('Endpoint 3 multistateOutput cluster not present (legacy MAX6675 firmware)');
+      this.log('Endpoint 3 multistateOutput cluster not present on node');
     }
 
     // Configure attribute reporting & initial thermocouple type on first initialization (or re-pair)
@@ -225,4 +225,4 @@ class KTypeProbeDevice extends ZigBeeDevice {
 
 }
 
-module.exports = KTypeProbeDevice;
+module.exports = AfpTc1Device;

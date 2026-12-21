@@ -2,12 +2,12 @@
 
 const Homey = require('homey');
 
-class KTypeZigbeeApp extends Homey.App {
+class AfPrototypingZigbeeApp extends Homey.App {
 
   async onInit() {
-    this.log('K-Type Zigbee Probe app initialized');
+    this.log('AF Prototyping Zigbee app initialized');
   }
 
 }
 
-module.exports = KTypeZigbeeApp;
+module.exports = AfPrototypingZigbeeApp;

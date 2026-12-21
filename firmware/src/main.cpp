@@ -423,11 +423,13 @@ void setup() {
   const ThermocoupleSpec& initSpec = getThermocoupleSpec(activeTcType);
 
 #ifdef SIMULATE_THERMOCOUPLE
-  Serial.printf("\n=== KTypeZigbee [SIMULATION MODE] (ESP32-C6-Zero %lu MHz Zigbee 3.0 %s, %s %.0f..%.0f C) ===\n",
+  Serial.printf("\n=== AF Prototyping %s v%s [SIM] (%lu MHz Zigbee 3.0 %s, %s %.0f..%.0f C) ===\n",
+                Config::ZB_MODEL, Config::FW_VERSION_STR,
                 static_cast<unsigned long>(getCpuFrequencyMhz()), ZB_ROLE_NAME,
                 initSpec.name, initSpec.minC, initSpec.maxC);
 #else
-  Serial.printf("\n=== KTypeZigbee (Waveshare ESP32-C6-Zero %lu MHz Zigbee 3.0 %s + MAX31856MUD+, %s) ===\n",
+  Serial.printf("\n=== AF Prototyping %s v%s (%lu MHz Zigbee 3.0 %s, %s) ===\n",
+                Config::ZB_MODEL, Config::FW_VERSION_STR,
                 static_cast<unsigned long>(getCpuFrequencyMhz()), ZB_ROLE_NAME, initSpec.name);
 #endif
 
@@ -459,6 +461,8 @@ void setup() {
 
   // Endpoint 1: Analog Input (0x000C) float32 Celsius (-210 .. +1820 C)
   zbTemp.setManufacturerAndModel(Config::ZB_MANUFACTURER, Config::ZB_MODEL);
+  zbTemp.setVersion(Config::FW_APP_VERSION);
+  zbTemp.setHardwareVersion(Config::HW_VERSION);
   zbTemp.setPowerSource(ZB_POWER_SOURCE_MAINS);
   zbTemp.addAnalogInput();
   zbTemp.setAnalogInputDescription("Thermocouple (C)");
@@ -467,16 +471,20 @@ void setup() {
 
   // Endpoint 2: Binary Input (0x000F) thermocouple fault / open-circuit alarm
   zbFault.setManufacturerAndModel(Config::ZB_MANUFACTURER, Config::ZB_MODEL);
+  zbFault.setVersion(Config::FW_APP_VERSION);
+  zbFault.setHardwareVersion(Config::HW_VERSION);
   zbFault.setPowerSource(ZB_POWER_SOURCE_MAINS);
   zbFault.addBinaryInput();
   zbFault.setBinaryInputDescription("Thermocouple Fault");
 
-  // Endpoint 3: Multistate Output (0x0013) configurable MAX31856 thermocouple type (1=B..4=K..8=T)
+  // Endpoint 3: Multistate Output (0x0013) configurable thermocouple type (1=B..4=K..8=T)
   zbTcType.setManufacturerAndModel(Config::ZB_MANUFACTURER, Config::ZB_MODEL);
+  zbTcType.setVersion(Config::FW_APP_VERSION);
+  zbTcType.setHardwareVersion(Config::HW_VERSION);
   zbTcType.setPowerSource(ZB_POWER_SOURCE_MAINS);
   zbTcType.addMultistateOutput();
   zbTcType.setMultistateOutputApplication(ZB_MULTISTATE_APPLICATION_TYPE_OTHER_INDEX);
-  zbTcType.setMultistateOutputDescription("TC Type (1=B..8=T)");
+  zbTcType.setMultistateOutputDescription("Thermocouple Type");
   zbTcType.setMultistateOutputStates(MAX31856_NUM_TC_TYPES);
   zbTcType.onMultistateOutputChange(onThermocoupleTypeChanged);
 

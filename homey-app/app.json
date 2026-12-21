@@ -1,19 +1,19 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
-  "id": "com.diy.ktypezigbee",
-  "version": "1.2.0",
+  "id": "com.afprototyping.zigbee",
+  "version": "1.0.0",
   "compatibility": ">=5.0.0",
   "sdk": 3,
   "platforms": [
     "local"
   ],
   "name": {
-    "en": "K-Type Zigbee Probe",
-    "sv": "K-typ Zigbee-givare"
+    "en": "AF Prototyping",
+    "sv": "AF Prototyping"
   },
   "description": {
-    "en": "High-temperature Zigbee thermocouple sensor (-210 to 1820 °C, configurable Type B/E/J/K/N/R/S/T) built on ESP32-C6 and MAX31856.",
-    "sv": "Högtemperatur Zigbee termoelementgivare (-210 till 1820 °C, konfigurerbar typ B/E/J/K/N/R/S/T) byggd på ESP32-C6 och MAX31856."
+    "en": "Zigbee sensors and smart hardware by AF Prototyping.",
+    "sv": "Zigbee-givare och smart hårdvara från AF Prototyping."
   },
   "category": [
     "climate"
@@ -26,7 +26,8 @@
     "xlarge": "/assets/images/xlarge.png"
   },
   "author": {
-    "name": "DIY"
+    "name": "AF Prototyping",
+    "email": "fredriksson8@gmail.com"
   },
   "flow": {
     "conditions": [
@@ -43,7 +44,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=ktype_probe"
+            "filter": "driver_id=afp_tc1"
           },
           {
             "type": "number",
@@ -76,7 +77,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=ktype_probe"
+            "filter": "driver_id=afp_tc1"
           },
           {
             "type": "number",
@@ -101,8 +102,8 @@
   "drivers": [
     {
       "name": {
-        "en": "Thermocouple Zigbee Probe",
-        "sv": "Termoelement Zigbee-givare"
+        "en": "Thermocouple Sensor",
+        "sv": "Termoelementgivare"
       },
       "class": "sensor",
       "capabilities": [
@@ -121,16 +122,16 @@
         "zigbee"
       ],
       "images": {
-        "small": "/drivers/ktype_probe/assets/images/small.png",
-        "large": "/drivers/ktype_probe/assets/images/large.png",
-        "xlarge": "/drivers/ktype_probe/assets/images/xlarge.png"
+        "small": "/drivers/afp_tc1/assets/images/small.png",
+        "large": "/drivers/afp_tc1/assets/images/large.png",
+        "xlarge": "/drivers/afp_tc1/assets/images/xlarge.png"
       },
       "zigbee": {
         "manufacturerName": [
-          "DIY"
+          "afprototyping"
         ],
         "productId": [
-          "KTypeZigbee-C6"
+          "AFP-TC1"
         ],
         "endpoints": {
           "1": {
@@ -166,8 +167,8 @@
         },
         "learnmode": {
           "instruction": {
-            "en": "Power the ESP32-C6 via USB-C. If it was paired before, hold the BOOT button for 3 seconds until the LED turns purple, then wait for it to blink amber.",
-            "sv": "Anslut ESP32-C6 via USB-C. Om den varit parkopplad tidigare, håll in BOOT-knappen i 3 sekunder tills lysdioden blir lila och vänta tills den blinkar gult."
+            "en": "Connect the sensor to USB-C power. If it was paired previously, hold the BOOT button for 3 seconds until the LED turns purple, then wait for it to blink.",
+            "sv": "Anslut givaren till USB-C-ström. Om den varit parkopplad tidigare, håll in BOOT-knappen i 3 sekunder tills lysdioden blir lila och vänta tills den blinkar."
           }
         }
       },
@@ -187,8 +188,8 @@
                 "sv": "Termoelementtyp"
               },
               "hint": {
-                "en": "Select the thermocouple probe type connected to the MAX31856 amplifier (defaults to Type K).",
-                "sv": "Välj vilken typ av termoelementgivare som är ansluten till MAX31856-förstärkaren (standard är typ K)."
+                "en": "Select the thermocouple probe type connected to the terminal (defaults to Type K).",
+                "sv": "Välj vilken typ av termoelementgivare som är ansluten till plinten (standard är typ K)."
               },
               "value": "K",
               "values": [
@@ -351,7 +352,7 @@
           ]
         }
       ],
-      "id": "ktype_probe"
+      "id": "afp_tc1"
     }
   ],
   "capabilities": {

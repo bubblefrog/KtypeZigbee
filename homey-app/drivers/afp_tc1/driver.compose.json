@@ -1,7 +1,7 @@
 {
   "name": {
-    "en": "Thermocouple Zigbee Probe",
-    "sv": "Termoelement Zigbee-givare"
+    "en": "Thermocouple Sensor",
+    "sv": "Termoelementgivare"
   },
   "class": "sensor",
   "capabilities": [
@@ -26,10 +26,10 @@
   },
   "zigbee": {
     "manufacturerName": [
-      "DIY"
+      "afprototyping"
     ],
     "productId": [
-      "KTypeZigbee-C6"
+      "AFP-TC1"
     ],
     "endpoints": {
       "1": {
@@ -65,8 +65,8 @@
     },
     "learnmode": {
       "instruction": {
-        "en": "Power the ESP32-C6 via USB-C. If it was paired before, hold the BOOT button for 3 seconds until the LED turns purple, then wait for it to blink amber.",
-        "sv": "Anslut ESP32-C6 via USB-C. Om den varit parkopplad tidigare, håll in BOOT-knappen i 3 sekunder tills lysdioden blir lila och vänta tills den blinkar gult."
+        "en": "Connect the sensor to USB-C power. If it was paired previously, hold the BOOT button for 3 seconds until the LED turns purple, then wait for it to blink.",
+        "sv": "Anslut givaren till USB-C-ström. Om den varit parkopplad tidigare, håll in BOOT-knappen i 3 sekunder tills lysdioden blir lila och vänta tills den blinkar."
       }
     }
   },
@@ -86,8 +86,8 @@
             "sv": "Termoelementtyp"
           },
           "hint": {
-            "en": "Select the thermocouple probe type connected to the MAX31856 amplifier (defaults to Type K).",
-            "sv": "Välj vilken typ av termoelementgivare som är ansluten till MAX31856-förstärkaren (standard är typ K)."
+            "en": "Select the thermocouple probe type connected to the terminal (defaults to Type K).",
+            "sv": "Välj vilken typ av termoelementgivare som är ansluten till plinten (standard är typ K)."
           },
           "value": "K",
           "values": [

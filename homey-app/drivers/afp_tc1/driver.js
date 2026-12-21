@@ -3,10 +3,10 @@
 const Homey = require('homey');
 const { isTemperatureHigher, isTemperatureLower } = require('../../lib/temperatureLogic');
 
-class KTypeProbeDriver extends Homey.Driver {
+class AfpTc1Driver extends Homey.Driver {
 
   async onInit() {
-    this.log('KTypeProbeDriver initialized');
+    this.log('AFP-TC1 driver initialized');
 
     this.homey.flow.getConditionCard('temperature_higher')
       .registerRunListener(async args => {
@@ -25,4 +25,4 @@ class KTypeProbeDriver extends Homey.Driver {
 
 }
 
-module.exports = KTypeProbeDriver;
+module.exports = AfpTc1Driver;
