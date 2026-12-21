@@ -9,6 +9,12 @@ namespace Config {
 constexpr const char* ZB_MANUFACTURER = "DIY";
 constexpr const char* ZB_MODEL = "KTypeZigbee-C6";
 
+// Zigbee IEEE 802.15.4 radio TX power (ESP32-C6 hardware max is +20 dBm for maximum range)
+constexpr int8_t ZB_TX_POWER_DBM = 20;
+
+// ESP32-C6 CPU frequency (80 MHz reduces self-heating vs 160 MHz while keeping Zigbee Router active)
+constexpr uint32_t CPU_FREQ_MHZ = 80;
+
 // Zigbee Endpoints
 constexpr uint8_t EP_TEMP_ANALOG = 1;  // ZCL Analog Input (0x000C), float32 Celsius
 constexpr uint8_t EP_PROBE_FAULT = 2;  // ZCL Binary Input (0x000F), bool probe/SPI fault
@@ -30,6 +36,7 @@ constexpr int PIN_BOOT_BUTTON = 9; // Built-in BOOT button (active-low)
 constexpr ThermocoupleType DEFAULT_TC_TYPE = ThermocoupleType::K; // Default K-Type (ZCL state 4)
 constexpr Max31856Averaging MAX31856_AVERAGING = Max31856Averaging::Avg4;
 constexpr bool MAX31856_REJECT_50HZ = true; // 50 Hz mains noise filter (Europe)
+constexpr float MAX31856_CJ_OFFSET_C = -7.75f; // Hardware CJTO trim (-8.0..+7.9375 C in 0.0625 C steps)
 
 constexpr float TEMP_MIN_C        = -210.0f;
 constexpr float TEMP_MAX_C        = 1820.0f;

@@ -119,6 +119,22 @@ inline uint8_t buildMax31856Cr1(ThermocoupleType type,
                               (static_cast<uint8_t>(type) & 0x0Fu));
 }
 
+// Encode MAX31856 CJTO (0x09) cold-junction offset (-8.0..+7.9375 C, signed 8-bit 0.0625 C/LSB).
+inline uint8_t encodeMax31856Cjto(float offsetC) {
+  if (std::isnan(offsetC)) {
+    return 0x00u;
+  }
+  if (offsetC < -8.0f) {
+    offsetC = -8.0f;
+  } else if (offsetC > 7.9375f) {
+    offsetC = 7.9375f;
+  }
+  int32_t lsb = static_cast<int32_t>(std::lround(offsetC * 16.0f));
+  if (lsb < -128) lsb = -128;
+  if (lsb > 127) lsb = 127;
+  return static_cast<uint8_t>(static_cast<int8_t>(lsb));
+}
+
 enum class Max31856Status : uint8_t {
   Ok = 0,
   OpenThermocouple = 1,

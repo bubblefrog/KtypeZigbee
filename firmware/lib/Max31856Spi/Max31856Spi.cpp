@@ -14,10 +14,11 @@ Max31856Spi::Max31856Spi(int sckPin, int misoPin, int mosiPin, int csPin,
       faultPin_(faultPin),
       clockHz_(clockHz) {}
 
-bool Max31856Spi::begin(ThermocoupleType type, Max31856Averaging avg, bool reject50Hz) {
+bool Max31856Spi::begin(ThermocoupleType type, Max31856Averaging avg, bool reject50Hz, float cjOffsetC) {
   tcType_ = type;
   avg_ = avg;
   reject50Hz_ = reject50Hz;
+  cjOffsetC_ = cjOffsetC;
 
   pinMode(csPin_, OUTPUT);
   digitalWrite(csPin_, HIGH);
@@ -28,7 +29,7 @@ bool Max31856Spi::begin(ThermocoupleType type, Max31856Averaging avg, bool rejec
     pinMode(faultPin_, INPUT);
   }
 
-  SPI.begin(sckPin_, misoPin_, mosiPin_, csPin_);
+  SPI.begin(sckPin_, misoPin_, mosiPin_, -1);
   delay(10);
   return applyConfig();
 }
@@ -38,23 +39,35 @@ bool Max31856Spi::setThermocoupleType(ThermocoupleType type) {
   return applyConfig();
 }
 
+bool Max31856Spi::setColdJunctionOffset(float cjOffsetC) {
+  cjOffsetC_ = cjOffsetC;
+  return applyConfig();
+}
+
 bool Max31856Spi::applyConfig() {
   const uint8_t cr0 = buildMax31856Cr0(reject50Hz_);
   const uint8_t cr1 = buildMax31856Cr1(tcType_, avg_);
+  const uint8_t cjto = encodeMax31856Cjto(cjOffsetC_);
 
   writeRegister(Max31856Reg::MASK, 0x00u); // Unmask all faults in SR / FAULT pin
+  writeRegister(Max31856Reg::CJTO, cjto);
   writeRegister(Max31856Reg::CR1, cr1);
   writeRegister(Max31856Reg::CR0, cr0);
 
   const uint8_t readCr0 = readRegister(Max31856Reg::CR0);
   const uint8_t readCr1 = readRegister(Max31856Reg::CR1);
-  return (readCr0 == cr0) && (readCr1 == cr1);
+  const uint8_t readCjto = readRegister(Max31856Reg::CJTO);
+  return (readCr0 == cr0) && (readCr1 == cr1) && (readCjto == cjto);
 }
 
 Max31856Reading Max31856Spi::read() {
   uint8_t buf[6] = {0};
   readRegisters(Max31856Reg::CJTH, buf, sizeof(buf));
   return decodeMax31856Burst(buf);
+}
+
+void Max31856Spi::readAllRegisters(uint8_t regs[16]) {
+  readRegisters(Max31856Reg::CR0, regs, 16);
 }
 
 bool Max31856Spi::isDataReady() const {

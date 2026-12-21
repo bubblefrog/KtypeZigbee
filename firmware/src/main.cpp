@@ -415,6 +415,7 @@ void sampleAndReport(uint32_t now) {
 } // namespace
 
 void setup() {
+  setCpuFrequencyMhz(Config::CPU_FREQ_MHZ);
   Serial.begin(115200);
   delay(500);
 
@@ -422,23 +423,38 @@ void setup() {
   const ThermocoupleSpec& initSpec = getThermocoupleSpec(activeTcType);
 
 #ifdef SIMULATE_THERMOCOUPLE
-  Serial.printf("\n=== KTypeZigbee [SIMULATION MODE] (ESP32-C6-Zero Zigbee 3.0 %s, %s %.0f..%.0f C) ===\n",
-                ZB_ROLE_NAME, initSpec.name, initSpec.minC, initSpec.maxC);
+  Serial.printf("\n=== KTypeZigbee [SIMULATION MODE] (ESP32-C6-Zero %lu MHz Zigbee 3.0 %s, %s %.0f..%.0f C) ===\n",
+                static_cast<unsigned long>(getCpuFrequencyMhz()), ZB_ROLE_NAME,
+                initSpec.name, initSpec.minC, initSpec.maxC);
 #else
-  Serial.printf("\n=== KTypeZigbee (Waveshare ESP32-C6-Zero Zigbee 3.0 %s + MAX31856MUD+, %s) ===\n",
-                ZB_ROLE_NAME, initSpec.name);
+  Serial.printf("\n=== KTypeZigbee (Waveshare ESP32-C6-Zero %lu MHz Zigbee 3.0 %s + MAX31856MUD+, %s) ===\n",
+                static_cast<unsigned long>(getCpuFrequencyMhz()), ZB_ROLE_NAME, initSpec.name);
 #endif
 
   pinMode(Config::PIN_BOOT_BUTTON, INPUT_PULLUP);
   setLedRgb(Config::LED_BRIGHTNESS, Config::LED_BRIGHTNESS / 2, 0);
 
 #ifndef SIMULATE_THERMOCOUPLE
-  const bool spiOk = thermocouple.begin(activeTcType, Config::MAX31856_AVERAGING, Config::MAX31856_REJECT_50HZ);
-  Serial.printf("[MAX31856] Init %s (CR0=0x%02X, CR1=0x%02X, %s)\n",
+  const bool spiOk = thermocouple.begin(activeTcType, Config::MAX31856_AVERAGING,
+                                        Config::MAX31856_REJECT_50HZ, Config::MAX31856_CJ_OFFSET_C);
+  Serial.printf("[MAX31856] Init %s (CR0=0x%02X, CR1=0x%02X, CJTO=0x%02X [%.2f C], %s)\n",
                 spiOk ? "OK" : "FAILED (check SPI wiring)",
                 buildMax31856Cr0(Config::MAX31856_REJECT_50HZ),
                 buildMax31856Cr1(activeTcType, Config::MAX31856_AVERAGING),
+                encodeMax31856Cjto(Config::MAX31856_CJ_OFFSET_C),
+                Config::MAX31856_CJ_OFFSET_C,
                 initSpec.name);
+  if (!spiOk) {
+    uint8_t regs[16] = {0};
+    thermocouple.readAllRegisters(regs);
+    Serial.printf("[MAX31856] Regs 00..0F:");
+    for (int i = 0; i < 16; ++i) {
+      Serial.printf(" %02X", regs[i]);
+    }
+    Serial.printf(" | DRDY(IO%d)=%d FAULT(IO%d)=%d\n",
+                  Config::PIN_MAX31856_DRDY, digitalRead(Config::PIN_MAX31856_DRDY),
+                  Config::PIN_MAX31856_FAULT, digitalRead(Config::PIN_MAX31856_FAULT));
+  }
 #endif
 
   // Endpoint 1: Analog Input (0x000C) float32 Celsius (-210 .. +1820 C)
@@ -474,6 +490,16 @@ void setup() {
     setLedRgb(Config::LED_BRIGHTNESS, 0, 0);
     delay(2000);
     ESP.restart();
+  }
+
+  // Configure IEEE 802.15.4 TX power (+20 dBm max on ESP32-C6 for maximum range)
+  if (esp_zb_lock_acquire(portMAX_DELAY)) {
+    esp_zb_set_tx_power(Config::ZB_TX_POWER_DBM);
+    int8_t actualTxPower = 0;
+    esp_zb_get_tx_power(&actualTxPower);
+    esp_zb_lock_release();
+    Serial.printf("[ZB] Radio TX power set to %d dBm (requested %d dBm)\n",
+                  static_cast<int>(actualTxPower), static_cast<int>(Config::ZB_TX_POWER_DBM));
   }
 
   // Publish initial NVS thermocouple type (default 4 = Type K) into EP3 ZCL attribute table

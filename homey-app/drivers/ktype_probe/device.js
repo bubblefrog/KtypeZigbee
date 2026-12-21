@@ -21,8 +21,6 @@ const REPORTING_SETTING_KEYS = [
 class KTypeProbeDevice extends ZigBeeDevice {
 
   async onNodeInit({ zclNode }) {
-    this.enableDebug();
-    this.printNode();
     this.log('KTypeProbeDevice initializing...', this.getData());
 
     this._lastRawTempC = null;

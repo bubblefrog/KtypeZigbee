@@ -94,6 +94,15 @@ void test_register_builders_and_tc_type_mapping() {
   TEST_ASSERT_EQUAL_HEX8(0x27, buildMax31856Cr1(ThermocoupleType::T, Max31856Averaging::Avg4));
   TEST_ASSERT_EQUAL_HEX8(0x00, buildMax31856Cr1(ThermocoupleType::B, Max31856Averaging::Avg1));
 
+  // CJTO: signed 8-bit 0.0625 C/LSB (-8.0..+7.9375 C)
+  TEST_ASSERT_EQUAL_HEX8(0x00, encodeMax31856Cjto(0.0f));
+  TEST_ASSERT_EQUAL_HEX8(0x84, encodeMax31856Cjto(-7.75f));
+  TEST_ASSERT_EQUAL_HEX8(0x80, encodeMax31856Cjto(-8.0f));
+  TEST_ASSERT_EQUAL_HEX8(0x80, encodeMax31856Cjto(-12.0f)); // clamped
+  TEST_ASSERT_EQUAL_HEX8(0x7F, encodeMax31856Cjto(7.9375f));
+  TEST_ASSERT_EQUAL_HEX8(0x7F, encodeMax31856Cjto(10.0f));  // clamped
+  TEST_ASSERT_EQUAL_HEX8(0x00, encodeMax31856Cjto(NAN));
+
   // ZCL Multistate Output 1..8 <-> ThermocoupleType roundtrip
   TEST_ASSERT_EQUAL_UINT16(4, thermocoupleTypeToZclState(ThermocoupleType::K));
   TEST_ASSERT_EQUAL(ThermocoupleType::K, zclStateToThermocoupleType(4));
